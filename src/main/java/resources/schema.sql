@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS transacoes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    descricao TEXT NOT NULL,
+    valor TEXT NOT NULL,
+    tipo TEXT NOT NULL
+);

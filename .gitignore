@@ -6,3 +6,7 @@ target/
 tempCodeRunnerFile.java
 # Arquivos financeiros
 transacoes*.csv
+# Banco de dados SQLite
+*.db
+*.db-wal
+*.db-shm

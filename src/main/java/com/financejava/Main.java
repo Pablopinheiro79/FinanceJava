@@ -16,6 +16,10 @@ public class Main {
         System.out.println("4 - Consultar saldo");
         System.out.println("5 - Excluir transação");
         System.out.println("6 - Editar transação");
+        System.out.println("7 - Consultar transações no SQLite");
+        System.out.println("8 - Cadastrar receita no SQLite");
+        System.out.println("9 - Cadastrar despesa no SQLite");
+        System.out.println("10 - Consultar saldo no SQLite");
         System.out.println("0 - Sair");
     }
 
@@ -176,6 +180,43 @@ public class Main {
         }
     }
 
+    public static void cadastrarTransacaoSQLite(
+            Scanner scanner, String tipo) {
+
+        System.out.println("=== CADASTRO SQLITE ===");
+
+        System.out.print("Descrição: ");
+        String descricao = scanner.nextLine();
+
+        if (descricao == null || descricao.trim().isEmpty()) {
+            System.out.println("Descrição inválida.");
+            return;
+        }
+
+        System.out.print("Valor: ");
+        BigDecimal valor;
+
+        try {
+            String entrada = scanner.nextLine();
+            entrada = entrada.replace(",", ".");
+            valor = new BigDecimal(entrada);
+
+        } catch (NumberFormatException e) {
+            System.out.println("Valor numérico inválido.");
+            return;
+        }
+
+        if (valor.compareTo(BigDecimal.ZERO) <= 0) {
+            System.out.println("O valor deve ser maior que zero.");
+            return;
+        }
+
+        Transacao novaTransacao
+                = new Transacao(descricao, valor, tipo);
+
+        TransacaoDAO.inserir(novaTransacao);
+    }
+
     // Carrega as transações do CSV e executa o menu até a opção de saída.
     public static void main(String[] args) {
 
@@ -261,6 +302,30 @@ public class Main {
                     // O break devolve o controle ao laço do menu após a edição.
                     break;
                 }
+
+                case 7:
+                    System.out.println("CONSULTA AO BANCO SQLITE");
+                    TransacaoDAO.listar();
+                    break;
+
+                case 8:
+                    cadastrarTransacaoSQLite(scanner, "Receita");
+                    break;
+
+                case 9:
+                    cadastrarTransacaoSQLite(scanner, "Despesa");
+                    break;
+
+                case 10:
+                    BigDecimal saldoSQLite = TransacaoDAO.calcularSaldo();
+
+                    if (saldoSQLite != null) {
+                        System.out.println("SALDO NO SQLITE:");
+                        System.out.println(moeda.format(saldoSQLite));
+                    } else {
+                        System.out.println("Não foi possível consultar o saldo.");
+                    }
+                    break;
 
                 // Tenta salvar as transações no CSV antes de encerrar o programa.
                 case 0:
