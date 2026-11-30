@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FinanceJava 3.0</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Menu lateral -->
+    <aside class="sidebar">
+
+        <h2>FinanceJava</h2>
+        <p>Controle financeiro</p>
+
+        <nav>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#transacoes">Transações</a>
+        </nav>
+
+        <footer>Versão 3.0</footer>
+
+    </aside>
+
+    <!-- Conteúdo principal -->
+    <main class="conteudo">
+
+        <header id="dashboard">
+            <h1>Dashboard financeiro</h1>
+            <p>Visão geral das suas finanças</p>
+        </header>
+
+        <!-- Indicadores financeiros -->
+        <section class="indicadores">
+
+            <div class="card saldo">
+                <h3>Saldo atual</h3>
+                <p id="saldo">R$ 8.500,00</p>
+            </div>
+
+            <div class="card receita">
+                <h3>Receitas</h3>
+                <p id="receitas">R$ 12.000,00</p>
+            </div>
+
+            <div class="card despesa">
+                <h3>Despesas</h3>
+                <p id="despesas">R$ 3.500,00</p>
+            </div>
+
+        </section>
+<!-- Gráficos financeiros -->
+
+    <section class="graficos">
+
+        <div class="grafico-card">
+
+            <h3>Receitas x Despesas</h3>
+
+            <canvas id="graficoBarras"></canvas>
+
+        </div>
+
+        <div class="grafico-card">
+
+            <h3>Distribuição financeira</h3>
+
+            <canvas id="graficoRosca"></canvas>
+
+        </div>
+
+    </section>
+        <!-- Tabela de transações -->
+        <section class="transacoes" id="transacoes">
+
+            <h2>Últimas transações</h2>
+
+            <button id="nova-transacao"> + Nova transação
+            </button>
+            <!-- Filtro de transações -->
+
+            <select id="filtro-tipo">
+
+                <option value="Todos">Todas as transações</option>
+
+                <option value="Receita">Somente receitas</option>
+
+                <option value="Despesa">Somente despesas</option>
+
+            </select>
+
+            <!-- Campo de pesquisa de transações -->
+
+            <input
+                type="search"
+                id="pesquisa-transacao"
+                placeholder="Pesquisar transação..."
+                aria-label="Pesquisar transação"
+            >
+
+<!-- Formulário de cadastro -->
+
+        <form id="form-transacao" hidden>
+
+            <label for="descricao">Descrição</label>
+
+            <input type="text"
+                id="descricao"
+                placeholder="Ex: Salário mensal"
+                required>
+
+            <label for="tipo">Tipo de transação</label>
+
+            <select id="tipo" required>
+                <option value="Receita">Receita</option>
+                <option value="Despesa">Despesa</option>
+            </select>
+
+            <label for="valor">Valor (R$)</label>
+
+            <input type="number"
+                id="valor"
+                min="0.01"
+                step="0.01"
+                required>
+
+            <button type="submit">Salvar</button>
+
+            <button type="button" id="cancelar">
+                Cancelar
+            </button>
+
+        </form>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Descrição</th>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="lista-transacoes">
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+        <!-- Biblioteca de gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <!-- JavaScript do FinanceJava -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
