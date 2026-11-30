@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+// Centraliza as operações de cadastro, consulta, edição e exclusão no SQLite.
 public class TransacaoDAO {
 
     public static void inserir(Transacao transacao) {
@@ -20,6 +21,7 @@ public class TransacaoDAO {
                 = conexao.prepareStatement(sql)) {
 
             comando.setString(1, transacao.getDescricao());
+            // A coluna valor armazena a representação decimal do BigDecimal como texto.
             comando.setString(2, transacao.getValor().toPlainString());
             comando.setString(3, transacao.getTipo());
 
@@ -34,6 +36,7 @@ public class TransacaoDAO {
         }
     }
 
+    // Demonstra a atualização da descrição do ID 1 no banco configurado.
     public static void main(String[] args) {
 
         System.out.println("=== ANTES DA ALTERAÇÃO ===");
@@ -45,6 +48,7 @@ public class TransacaoDAO {
         listar();
     }
 
+    // Exibe os registros no terminal em ordem de ID.
     public static void listar() {
 
         String sql = """
@@ -163,6 +167,7 @@ public class TransacaoDAO {
         }
     }
 
+    // Soma receitas e subtrai despesas com BigDecimal. Retorna null em caso de erro na consulta ou nos dados.
     public static BigDecimal calcularSaldo() {
 
         String sql = "SELECT valor, tipo FROM transacoes";

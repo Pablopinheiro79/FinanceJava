@@ -11,7 +11,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
-// Lê e grava transações em CSV UTF-8 com campos separados por ponto e vírgula.
+// Lê e grava o formato CSV legado em UTF-8 com ponto e vírgula como separador.
 public class ArquivoTransacoes {
 
     private static final Path ARQUIVO_EXEMPLO = Path.of("exemplo.csv");
@@ -143,7 +143,7 @@ public class ArquivoTransacoes {
         System.out.println("Transações salvas com sucesso!");
     }
 
-    // Protege descrições com separador ou quebra de linha e duplica aspas internas.
+    // Envolve em aspas descrições com separador, aspas ou quebra de linha e duplica as aspas internas.
     private static String escaparDescricao(String descricao) {
         if (descricao.contains(";") || descricao.contains("\"")
                 || descricao.contains("\n") || descricao.contains("\r")) {
@@ -165,7 +165,7 @@ public class ArquivoTransacoes {
     }
 
     // Acrescenta os registros à conta depois de ler e validar todos eles.
-    // Um arquivo ausente é aceito. Erros de leitura ou de conteúdo retornam false.
+    // Retorna true se o arquivo estiver ausente. Erros de leitura ou de conteúdo retornam false.
     public static boolean carregarTransacoes(Conta conta) {
        
         try (BufferedReader leitor
@@ -174,8 +174,7 @@ public class ArquivoTransacoes {
                         StandardCharsets.UTF_8
                 )) {
 
-                    // Ignora a primeira linha, que contém o cabeçalho.
-                    // Lê e valida o cabeçalho do arquivo CSV.
+                    // Exige que a primeira linha corresponda ao cabeçalho esperado.
                     String cabecalhoLido = leitor.readLine();
 
                     if (!CABECALHO.equals(cabecalhoLido)) {

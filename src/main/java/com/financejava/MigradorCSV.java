@@ -10,21 +10,18 @@ import java.sql.Statement;
 
 public class MigradorCSV {
 
-    // Responsável pela migração do CSV para o SQLite.
+    // Exibe os registros do CSV e a contagem no terminal usando uma conta em memória.
     public static void visualizarDadosCSV() {
 
         Path arquivo = Path.of("transacoes.csv");
 
-        // Verifica se o arquivo existe.
         if (!Files.isRegularFile(arquivo)) {
             System.out.println("Arquivo CSV não encontrado.");
             return;
         }
 
-        // Cria uma conta temporária apenas na memória.
         Conta contaTemporaria = new Conta();
 
-        // Recupera os registros antigos.
         boolean sucesso
                 = ArquivoTransacoes.carregarTransacoes(contaTemporaria);
 
@@ -33,7 +30,6 @@ public class MigradorCSV {
             return;
         }
 
-        // Apresenta os registros encontrados.
         System.out.println("=== DADOS PARA MIGRAÇÃO ===");
 
         contaTemporaria.listarTransacoes();
@@ -44,9 +40,12 @@ public class MigradorCSV {
         );
     }
 
+    // Executa a importação quando o migrador é iniciado diretamente.
     public static void main(String[] args) {
 
-        visualizarDadosCSV();
+        System.out.println("=== MIGRAÇÃO CSV PARA SQLITE ===");
+
+        importarCSV();
 
     }
 
@@ -81,6 +80,7 @@ public class MigradorCSV {
         }
     }
 
+    // Importa um CSV válido com registros para a tabela transacoes já criada no SQLite.
     public static void importarCSV() {
 
         Path arquivo = Path.of("transacoes.csv");
@@ -107,9 +107,11 @@ public class MigradorCSV {
         try (Connection conexao = ConexaoSQLite.conectar()) {
 
             criarControleMigracao(conexao);
+            // Confirma os registros importados e o controle de migração na mesma transação.
             conexao.setAutoCommit(false);
 
             try {
+                // O nome da migração permite detectar uma importação já concluída.
                 if (migracaoJaExecutada(conexao, nomeMigracao)) {
                     conexao.rollback();
                     System.out.println("Esta migração já foi executada.");
