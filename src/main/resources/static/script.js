@@ -4,27 +4,9 @@
 
 let idEmEdicao = null;
 
-let transacoes = [
-    {
-        id: 1,
-        descricao: "Salário mensal",
-        tipo: "Receita",
-        valor: 5000.00
-    },
-    {
-        id: 2,
-        descricao: "Supermercado",
-        tipo: "Despesa",
-        valor: 350.00
-    },
+// Lista de transações recebidas da API REST.
 
-    {
-    id: 3,
-    descricao: "Aluguel",
-    tipo: "Despesa",
-    valor: 1500.00
-}
-];
+let transacoes = [];
 
 // Formata valores no padrão monetário brasileiro.
 
@@ -518,5 +500,37 @@ campoPesquisa.addEventListener("input", () => {
 
 });
 
+// Consulta as transações na API REST.
+
+async function carregarTransacoes() {
+
+    try {
+
+        const resposta = await fetch("/api/transacoes");
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao consultar a API.");
+        }
+
+        const dados = await resposta.json();
+
+        // Substitui os dados fictícios pelos dados do SQLite.
+        transacoes = dados;
+
+        // Atualiza o dashboard.
+        atualizarIndicadores();
+        atualizarTabela();
+
+    } catch (erro) {
+
+        console.error("Erro ao carregar transações:", erro);
+
+    }
+
+}
+
+// Inicialização do dashboard.
+
 atualizarIndicadores();
 atualizarTabela();
+carregarTransacoes();

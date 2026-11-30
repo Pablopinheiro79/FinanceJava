@@ -6,6 +6,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 // Centraliza as operações de cadastro, consulta, edição e exclusão no SQLite.
 public class TransacaoDAO {
@@ -207,5 +209,43 @@ public class TransacaoDAO {
             return null;
         }
     }
+
+    // Recupera todas as transações do banco de dados.
+
+public static List<TransacaoDTO> listarTodas()
+        throws SQLException {
+
+    List<TransacaoDTO> transacoes = new ArrayList<>();
+
+    String sql = """
+        SELECT id, descricao, valor, tipo
+        FROM transacoes
+        ORDER BY id
+        """;
+
+    try (
+        Connection conexao = ConexaoSQLite.conectar();
+        PreparedStatement comando = conexao.prepareStatement(sql);
+        ResultSet resultado = comando.executeQuery()
+    ) {
+
+        while (resultado.next()) {
+
+            TransacaoDTO transacao = new TransacaoDTO(
+                resultado.getInt("id"),
+                resultado.getString("descricao"),
+                new BigDecimal(resultado.getString("valor")),
+                resultado.getString("tipo")
+            );
+
+            transacoes.add(transacao);
+
+        }
+
+    }
+
+    return transacoes;
+}
+
 
 }
