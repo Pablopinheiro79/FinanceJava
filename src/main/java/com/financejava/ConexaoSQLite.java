@@ -7,12 +7,16 @@ import java.sql.Statement;
 
 public class ConexaoSQLite {
 
-    private static final String URL
+    private static final String URL_PADRAO
             = "jdbc:sqlite:financejava.db";
 
     public static Connection conectar() throws SQLException {
 
-        return DriverManager.getConnection(URL);
+        // Permite configurar um banco exclusivo para testes.
+        String url = System.getProperty(
+                "financejava.db.url", URL_PADRAO);
+
+        return DriverManager.getConnection(url);
     }
 
     public static void criarTabela() {
