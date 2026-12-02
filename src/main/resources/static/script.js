@@ -212,7 +212,7 @@ botaoCancelar.addEventListener("click", () => {
 
 // Cadastra uma nova transação.
 
-formulario.addEventListener("submit", evento => {
+formulario.addEventListener("submit", async evento => {
 
     // Impede o recarregamento da página.
     evento.preventDefault();
@@ -241,37 +241,75 @@ formulario.addEventListener("submit", evento => {
     }
 
     // Gera um novo identificador.
-    if (idEmEdicao !== null) {
+   if (idEmEdicao !== null) {
 
-    // Atualiza uma transação existente.
+    try {
 
-    const transacao = transacoes.find(
-        t => t.id === idEmEdicao
-    );
+        const resposta = await fetch(
+            `/api/transacoes/${idEmEdicao}`,
+            {
+                method: "PUT",
 
-    if (!transacao) {
-        alert("Transação não encontrada.");
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    descricao: descricao,
+                    tipo: tipo,
+                    valor: valor
+                })
+            }
+        );
+
+        if (!resposta.ok) {
+            throw new Error("Falha ao atualizar transação.");
+        }
+
+        await carregarTransacoes();
+
+    } catch (erro) {
+
+        console.error(erro);
+        alert("Não foi possível atualizar a transação.");
         return;
-    }
 
-    transacao.descricao = descricao;
-    transacao.tipo = tipo;
-    transacao.valor = valor;
+    }
 
 } else {
 
-    // Cadastra uma nova transação.
+    try {
 
-    const novoId = Math.max(
-        0, ...transacoes.map(t => t.id)
-    ) + 1;
+        // Envia a nova transação para a API REST.
+        const resposta = await fetch("/api/transacoes", {
+            method: "POST",
 
-    transacoes.push({
-        id: novoId,
-        descricao: descricao,
-        tipo: tipo,
-        valor: valor
-    });
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                descricao: descricao,
+                tipo: tipo,
+                valor: valor
+            })
+        });
+
+        // Verifica se o cadastro foi realizado.
+        if (!resposta.ok) {
+            throw new Error("Falha ao cadastrar transação.");
+        }
+
+        // Consulta novamente os dados do SQLite.
+        await carregarTransacoes();
+
+    } catch (erro) {
+
+        console.error(erro);
+        alert("Não foi possível cadastrar a transação.");
+        return;
+
+    }
 
 }
 
@@ -289,7 +327,7 @@ idEmEdicao = null;
 
 // Exclui uma transação pelo ID.
 
-function excluirTransacao(id) {
+async function excluirTransacao(id) {
 
     const confirmar = confirm(
         "Deseja realmente excluir esta transação?"
@@ -299,12 +337,30 @@ function excluirTransacao(id) {
         return;
     }
 
-    transacoes = transacoes.filter(
-        transacao => transacao.id !== id
-    );
+    try {
 
-    atualizarIndicadores();
-    atualizarTabela();
+        // Envia a solicitação de exclusão ao servidor.
+        const resposta = await fetch(
+            `/api/transacoes/${id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        // Verifica o resultado da operação.
+        if (!resposta.ok) {
+            throw new Error("Falha ao excluir transação.");
+        }
+
+        // Atualiza os dados do dashboard.
+        await carregarTransacoes();
+
+    } catch (erro) {
+
+        console.error(erro);
+        alert("Não foi possível excluir a transação.");
+
+    }
 
 }
 

@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 
 import org.junit.jupiter.api.AfterEach;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -192,5 +193,46 @@ class TransacaoDAOTest {
             assertTrue(resultado.next());
             assertEquals(0, resultado.getInt(1));
         }
+    }
+
+    @Test
+    void deveAtualizarTransacaoCompleta() throws SQLException {
+
+        // Cadastra uma transação inicial.
+        Transacao original = new Transacao(
+                "Salario",
+                new BigDecimal("5000.00"),
+                "Receita"
+        );
+
+        TransacaoDAO.inserir(original);
+
+        // Cria os novos dados da transação.
+        Transacao atualizada = new Transacao(
+                "Pagamento",
+                new BigDecimal("1500.00"),
+                "Despesa"
+        );
+
+        // Executa a atualização.
+        int resultado = TransacaoDAO.atualizar(1, atualizada);
+
+        // Verifica se um registro foi atualizado.
+        assertEquals(1, resultado);
+
+        // Recupera a transação do banco.
+        TransacaoDTO registro = TransacaoDAO.listarTodas().get(0);
+
+        // Verifica os atributos atualizados.
+        assertEquals("Pagamento", registro.descricao());
+
+        assertEquals(
+                new BigDecimal("1500.00"),
+                registro.valor()
+        );
+
+        assertEquals("Despesa", registro.tipo());
+
+        assertEquals(1, registro.id());
     }
 }
