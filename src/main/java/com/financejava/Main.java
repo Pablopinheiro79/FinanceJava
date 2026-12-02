@@ -1,4 +1,3 @@
-
 package com.financejava;
 
 import java.math.BigDecimal;
@@ -56,8 +55,8 @@ public class Main {
             return;
         }
 
-        Transacao novaTransacao =
-                new Transacao(descricao, valor, tipo);
+        Transacao novaTransacao
+                = new Transacao(descricao, valor, tipo);
 
         TransacaoDAO.inserir(novaTransacao);
     }
@@ -92,7 +91,21 @@ public class Main {
 
         if (confirmacao.equalsIgnoreCase("S")) {
 
-            TransacaoDAO.excluirPorId(id);
+            int resultado = TransacaoDAO.excluirPorId(id);
+
+            if (resultado > 0) {
+
+                System.out.println("Transação excluída com sucesso!");
+
+            } else if (resultado == 0) {
+
+                System.out.println("Transação não encontrada.");
+
+            } else {
+
+                System.out.println("Erro ao excluir transação.");
+
+            }
 
         } else {
             System.out.println("Exclusão cancelada.");

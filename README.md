@@ -1,120 +1,321 @@
-# FinanceJava
 
-**Sistema de Controle de Finanças Pessoais desenvolvido em Java, utilizando Programação Orientada a Objetos (POO).**
+# FinanceJava 3.0
 
-O FinanceJava é uma aplicação de terminal que permite gerenciar receitas e despesas, consultar saldos e armazenar movimentações financeiras em arquivos CSV.
+![Java](https://img.shields.io/badge/Java-ED8B00?logo=openjdk)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3)
+![Maven](https://img.shields.io/badge/Maven-C71A36?logo=apachemaven)
+![JUnit](https://img.shields.io/badge/JUnit-25A162?logo=junit5)
+![Version](https://img.shields.io/badge/Version-3.0.0-blue)
+![Tests](https://img.shields.io/badge/Tests-21%20passed-brightgreen)
 
-O projeto foi desenvolvido durante a graduação em Engenharia de Software, com o objetivo de aplicar conceitos de programação, organização de código e desenvolvimento de software.
+## Sobre o projeto
+
+O FinanceJava é um sistema de gerenciamento de finanças pessoais desenvolvido em Java, com interface web responsiva, dashboard financeiro, API REST e persistência de dados em SQLite.
+
+O projeto foi desenvolvido durante a graduação em Engenharia de Software, com foco na aplicação prática de conceitos de programação, arquitetura de sistemas, banco de dados, desenvolvimento web e testes automatizados.
+
+Sua evolução ocorreu de forma incremental, partindo de uma aplicação de terminal até a construção de um sistema web integrado.
+
+
+## Dashboard financeiro
+
+Interface web do FinanceJava 3.0, apresentando indicadores financeiros, gráficos interativos e gerenciamento de transações.
+
+![Dashboard FinanceJava 3.0](docs/images/dashboard.png)
+
+*Dashboard demonstrativo com dados fictícios.*
+
 
 ## Funcionalidades
 
-- Cadastrar receitas.
-- Cadastrar despesas.
-- Listar transações financeiras.
-- Consultar o saldo da conta.
-- Editar valores e descrições.
-- Excluir transações.
-- Validar os dados informados pelo usuário.
-- Salvar transações em arquivos CSV.
-- Recuperar automaticamente os dados ao iniciar.
-- Tratar erros durante a leitura e gravação.
-- Utilizar arquivos temporários para maior segurança no salvamento.
+- Cadastro de receitas e despesas.
+- Consulta de transações financeiras.
+- Edição de descrição, valor e tipo.
+- Exclusão de transações por ID.
+- Cálculo automático do saldo.
+- Indicadores de receitas e despesas.
+- Dashboard financeiro interativo.
+- Gráficos dinâmicos de barras e rosca.
+- Pesquisa de transações por descrição.
+- Filtros por tipo de movimentação.
+- Interface web responsiva.
+- API REST com operações CRUD.
+- Validação de dados no frontend e backend.
+- Persistência permanente em SQLite.
+- Migração de dados CSV para SQLite.
+- Interface alternativa por terminal.
+- Testes automatizados.
 
 ## Tecnologias utilizadas
 
-- **Java:** linguagem principal.
-- **POO:** classes, objetos, encapsulamento e métodos.
-- **BigDecimal:** cálculos financeiros com precisão decimal.
-- **ArrayList:** armazenamento das transações.
-- **Java NIO:** leitura, gravação e gerenciamento de arquivos.
-- **Maven:** organização e gerenciamento do projeto.
-- **JUnit 5:** testes automatizados.
-- **Git e GitHub:** versionamento e publicação do código.
-- **Visual Studio Code:** ambiente de desenvolvimento.
+| Tecnologia | Aplicação |
+|---|---|
+| Java | Desenvolvimento do backend |
+| HTML5 | Estrutura da interface web |
+| CSS3 | Estilização e responsividade |
+| JavaScript | Interatividade do frontend |
+| Chart.js | Gráficos financeiros |
+| Java HttpServer | Servidor HTTP |
+| Gson | Serialização e desserialização JSON |
+| SQLite | Banco de dados |
+| JDBC | Comunicação com o banco |
+| SQL | Manipulação dos registros |
+| BigDecimal | Precisão decimal no backend |
+| Apache Maven | Gerenciamento de dependências |
+| JUnit 5 | Testes automatizados |
+| Git e GitHub | Controle de versão |
+| Visual Studio Code | Ambiente de desenvolvimento |
+
+## Arquitetura do sistema
+
+O sistema utiliza uma arquitetura com separação de responsabilidades entre apresentação, processamento das requisições e persistência de dados.
+
+```mermaid
+flowchart TD
+    A[Interface Web - HTML CSS JS]
+    B[API REST - ServidorWeb]
+    C[TransacaoDTO - Gson]
+    D[Transacao - Modelo de dominio]
+    E[TransacaoDAO]
+    F[ConexaoSQLite]
+    G[(Banco SQLite)]
+    H[Interface Terminal - Main]
+
+    A <-->|HTTP e JSON| B
+    B --> C
+    C --> D
+    B --> E
+    H --> E
+    E --> F
+    F --> G
+```
+
+## API REST
+
+A comunicação entre frontend e backend utiliza requisições HTTP e dados no formato JSON.
+
+| Método | Endpoint | Operação |
+|---|---|---|
+| GET | /api/transacoes | Consultar transações |
+| POST | /api/transacoes | Cadastrar transação |
+| PUT | /api/transacoes/{id} | Atualizar transação |
+| DELETE | /api/transacoes/{id} | Excluir transação |
+
+### Exemplo de JSON
+
+```json
+{
+    "descricao": "Salario mensal",
+    "valor": 5000.00,
+    "tipo": "Receita"
+}
+```
+
+### Códigos HTTP utilizados
+
+| Código | Significado |
+|---|---|
+| 200 | Operação realizada com sucesso |
+| 201 | Registro criado |
+| 400 | Requisição ou dados inválidos |
+| 404 | Transação não encontrada |
+| 405 | Método não permitido |
+| 500 | Erro interno do servidor |
 
 ## Estrutura do projeto
 
-**Main.java**
+```text
+FinanceJava/
+├── src/
+│   ├── main/
+│   │   ├── java/com/financejava/
+│   │   │   ├── Main.java
+│   │   │   ├── Conta.java
+│   │   │   ├── Transacao.java
+│   │   │   ├── TransacaoDTO.java
+│   │   │   ├── TransacaoDAO.java
+│   │   │   ├── ConexaoSQLite.java
+│   │   │   ├── ArquivoTransacoes.java
+│   │   │   ├── MigradorCSV.java
+│   │   │   └── ServidorWeb.java
+│   │   └── resources/
+│   │       ├── schema.sql
+│   │       └── static/
+│   │           ├── index.html
+│   │           ├── style.css
+│   │           └── script.js
+│   └── test/java/com/financejava/
+│       ├── ContaTest.java
+│       └── TransacaoDAOTest.java
+├── exemplo.csv
+├── pom.xml
+├── .gitignore
+└── README.md
+```
 
-Responsável pelo menu principal e pela interação com o usuário.
+## Banco de dados
 
-**Conta.java**
+O FinanceJava utiliza SQLite para armazenar permanentemente as movimentações financeiras.
 
-Gerencia as transações, calcula o saldo e executa operações de edição e exclusão.
+A tabela `transacoes` possui a seguinte estrutura:
 
-**Transacao.java**
+| Campo | Tipo | Finalidade |
+|---|---|---|
+| id | INTEGER | Identificador único |
+| descricao | TEXT | Descrição da transação |
+| valor | TEXT | Valor financeiro |
+| tipo | TEXT | Receita ou Despesa |
 
-Representa uma movimentação financeira, contendo descrição, valor e tipo (Receita ou Despesa).
+O backend utiliza BigDecimal para preservar a precisão decimal dos valores financeiros.
 
-**ArquivoTransacoes.java**
-
-Responsável por salvar, recuperar e validar os dados armazenados em CSV.
-
-**ContaTest.java**
-
-Contém os testes automatizados das operações da classe Conta.
-
-## Armazenamento dos dados
-
-As movimentações financeiras são armazenadas no arquivo `transacoes.csv`.
-
-O programa carrega os registros ao iniciar e salva as alterações quando o usuário escolhe a opção de encerramento.
-
-O salvamento utiliza um arquivo temporário para reduzir o risco de perda de dados durante a gravação.
-
-Os arquivos de transações são ignorados pelo Git para evitar a publicação acidental de informações financeiras.
-
-## Como executar
-
-1. Instale um JDK compatível com Java 17 ou superior.
-2. Abra o projeto no Visual Studio Code com as extensões de Java.
-3. Mantenha a pasta principal FinanceJava como diretório de execução.
-4. Execute a classe `Main.java`.
-5. Utilize o menu exibido no terminal para gerenciar as transações.
+Os arquivos de banco de dados são ignorados pelo Git, evitando sua inclusão acidental no repositório.
 
 ## Testes automatizados
 
-O projeto utiliza JUnit 5 para verificar operações da classe Conta.
+O projeto utiliza JUnit 5 para validar a lógica de negócio e as operações de persistência.
 
-**Resultado da última execução:**
+| Categoria | Quantidade |
+|---|---:|
+| Testes unitários | 13 |
+| Testes de integração | 8 |
+| Total | 21 |
+| Aprovados | 21 |
+| Falhas | 0 |
 
-- Testes executados: 13
-- Testes aprovados: 13
-- Falhas: 0
-- Erros: 0
-- Resultado: BUILD SUCCESS
+Última execução informada: 02/12/2026.
 
-## Conceitos aplicados
+Os testes de integração utilizam bancos de dados temporários, preservando os registros da aplicação.
+
+As operações da API REST e da interface web também foram verificadas por meio de testes manuais.
+
+Para executar os testes com o Maven:
+
+```bash
+mvn test
+```
+
+## Como executar
+
+### Pré-requisitos
+
+- JDK compatível com a versão configurada no pom.xml.
+- Apache Maven ou suporte Maven integrado à IDE.
+- Git.
+- Navegador web.
+- Conexão com a internet para carregar o Chart.js via CDN.
+
+### Clonar o repositório
+
+```bash
+git clone https://github.com/Pablopinheiro79/FinanceJava.git
+cd FinanceJava
+```
+
+### Executar a interface web
+
+1. Abra a pasta FinanceJava no Visual Studio Code.
+2. Aguarde o carregamento das dependências Maven.
+3. Execute a classe ServidorWeb.java.
+4. Acesse o endereço abaixo no navegador.
+
+```text
+http://localhost:8080
+```
+
+### Executar a interface por terminal
+
+Execute a classe Main.java e utilize as opções apresentadas no menu.
+
+Mantenha a pasta principal do projeto como diretório de execução.
+
+## Conceitos de Engenharia de Software aplicados
 
 - Programação Orientada a Objetos.
-- Encapsulamento.
-- Construtores e métodos.
-- Estruturas condicionais e de repetição.
-- Coleções com ArrayList.
+- Encapsulamento e abstração.
+- Modularização.
+- Separação de responsabilidades.
+- Padrão DAO.
+- Padrão DTO.
+- Arquitetura cliente-servidor.
+- API REST.
+- Operações CRUD.
+- Protocolo HTTP.
+- Comunicação assíncrona.
+- Serialização e desserialização JSON.
+- Persistência de dados.
 - Tratamento de exceções.
 - Validação de entradas.
-- Persistência de dados.
-- Manipulação de arquivos.
-- Testes automatizados.
+- Refatoração de código.
+- Testes unitários.
+- Testes de integração.
+- Testes de regressão.
 - Controle de versão.
+- Desenvolvimento incremental.
+
+## Evolução do projeto
+
+### Versão 1.0 - Concluída
+
+- Interface por terminal.
+- Programação Orientada a Objetos.
+- Operações CRUD.
+- Persistência em CSV.
+- 13 testes automatizados.
+
+### Versão 2.0 - Concluída
+
+- Integração com SQLite.
+- Comunicação JDBC.
+- Implementação do padrão DAO.
+- Migração de dados CSV para SQLite.
+- Refatoração da aplicação.
+- 20 testes automatizados.
+
+### Versão 3.0 - Implementação concluída
+
+- Interface web responsiva.
+- Dashboard financeiro.
+- Gráficos interativos.
+- Indicadores financeiros.
+- API REST com CRUD completo.
+- Integração entre frontend e backend.
+- Persistência permanente das operações.
+- 21 testes automatizados.
+
+### Versão 4.0 - Planejada
+
+- Migração do backend para Spring Boot.
+- Spring Data JPA e Hibernate.
+- Autenticação e autorização.
+- Spring Security.
+- Categorias de receitas e despesas.
+- Filtros por período.
+- Relatórios financeiros.
+- Testes automatizados da API.
+- Aprimoramento da segurança.
+- Preparação para implantação em nuvem.
+
+## Limitações atuais
+
+O FinanceJava 3.0 é um projeto acadêmico destinado à execução local.
+
+A aplicação ainda não possui autenticação, autorização de usuários ou mecanismos completos de segurança para disponibilização pública na internet.
 
 ## Objetivo acadêmico
 
-Projeto desenvolvido para consolidar os conhecimentos adquiridos na graduação em Engenharia de Software e construir experiência prática no desenvolvimento de aplicações Java.
+Consolidar os conhecimentos adquiridos durante a graduação em Engenharia de Software, desenvolver experiência prática e construir um portfólio profissional de desenvolvimento de sistemas.
 
-O FinanceJava também representa o início de um portfólio de projetos voltados ao desenvolvimento de software.
+## Autor
 
-## Possíveis evoluções
+**Pablo Pinheiro**
 
-- Implementar banco de dados SQL.
-- Criar categorias de receitas e despesas.
-- Desenvolver relatórios financeiros.
-- Implementar filtros por período.
-- Criar uma interface gráfica.
-- Desenvolver uma API REST.
+Estudante de Engenharia de Software.
 
-## Status
+GitHub: https://github.com/Pablopinheiro79
 
-**FinanceJava 1.0 — Implementação básica concluída.**
+---
 
-Projeto pessoal em evolução.
+FinanceJava - Projeto acadêmico em evolução.

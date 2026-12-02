@@ -6,46 +6,49 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 // Centraliza as operações de cadastro, consulta, edição e exclusão no SQLite.
 public class TransacaoDAO {
 
-    public static void inserir(Transacao transacao) {
+    public static boolean inserir(Transacao transacao) {
 
         String sql = """
-            INSERT INTO transacoes (descricao, valor, tipo)
-            VALUES (?, ?, ?)
-            """;
+        INSERT INTO transacoes (descricao, valor, tipo)
+        VALUES (?, ?, ?)
+        """;
 
-        try (Connection conexao = ConexaoSQLite.conectar(); PreparedStatement comando
-                = conexao.prepareStatement(sql)) {
+        try (
+                Connection conexao = ConexaoSQLite.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
 
             comando.setString(1, transacao.getDescricao());
-            // A coluna valor armazena a representação decimal do BigDecimal como texto.
+
             comando.setString(2, transacao.getValor().toPlainString());
+
             comando.setString(3, transacao.getTipo());
 
-            comando.executeUpdate();
+            int linhasAfetadas = comando.executeUpdate();
 
-            System.out.println("Transação salva no SQLite!");
+            if (linhasAfetadas > 0) {
+
+                System.out.println("Transação salva no SQLite!");
+
+                return true;
+
+            }
+
+            return false;
 
         } catch (SQLException e) {
-            System.out.println(
+
+            System.err.println(
                     "Erro ao inserir transação: " + e.getMessage()
             );
+
+            return false;
+
         }
-    }
-
-    // Demonstra a atualização da descrição do ID 1 no banco configurado.
-    public static void main(String[] args) {
-
-        System.out.println("=== ANTES DA ALTERAÇÃO ===");
-        listar();
-
-        atualizarDescricao(1, "Salário mensal");
-
-        System.out.println("=== DEPOIS DA ALTERAÇÃO ===");
-        listar();
     }
 
     // Exibe os registros no terminal em ordem de ID.
@@ -82,28 +85,29 @@ public class TransacaoDAO {
         }
     }
 
-    public static void excluirPorId(int id) {
+    public static int excluirPorId(int id) {
 
         String sql = "DELETE FROM transacoes WHERE id = ?";
 
-        try (Connection conexao = ConexaoSQLite.conectar(); PreparedStatement comando
-                = conexao.prepareStatement(sql)) {
+        try (
+                Connection conexao = ConexaoSQLite.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
 
             comando.setInt(1, id);
 
             int linhasAfetadas = comando.executeUpdate();
 
-            if (linhasAfetadas > 0) {
-                System.out.println("Transação excluída com sucesso!");
-            } else {
-                System.out.println("Transação não encontrada.");
-            }
+            return linhasAfetadas;
 
         } catch (SQLException e) {
-            System.out.println(
+
+            System.err.println(
                     "Erro ao excluir transação: " + e.getMessage()
             );
+
+            return -1;
+
         }
+
     }
 
     public static void atualizarValor(int id, BigDecimal novoValor) {
@@ -206,6 +210,73 @@ public class TransacaoDAO {
 
             return null;
         }
+    }
+
+    // Recupera todas as transações do banco de dados.
+    public static List<TransacaoDTO> listarTodas()
+            throws SQLException {
+
+        List<TransacaoDTO> transacoes = new ArrayList<>();
+
+        String sql = """
+        SELECT id, descricao, valor, tipo
+        FROM transacoes
+        ORDER BY id
+        """;
+
+        try (
+                Connection conexao = ConexaoSQLite.conectar(); PreparedStatement comando = conexao.prepareStatement(sql); ResultSet resultado = comando.executeQuery()) {
+
+            while (resultado.next()) {
+
+                TransacaoDTO transacao = new TransacaoDTO(
+                        resultado.getInt("id"),
+                        resultado.getString("descricao"),
+                        new BigDecimal(resultado.getString("valor")),
+                        resultado.getString("tipo")
+                );
+
+                transacoes.add(transacao);
+
+            }
+
+        }
+
+        return transacoes;
+    }
+
+    // Atualiza todos os atributos de uma transação.
+    public static int atualizar(int id, Transacao transacao) {
+
+        String sql = """
+        UPDATE transacoes
+        SET descricao = ?, valor = ?, tipo = ?
+        WHERE id = ?
+        """;
+
+        try (
+                Connection conexao = ConexaoSQLite.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+
+            comando.setString(1, transacao.getDescricao());
+
+            comando.setString(2, transacao.getValor().toPlainString());
+
+            comando.setString(3, transacao.getTipo());
+
+            comando.setInt(4, id);
+
+            return comando.executeUpdate();
+
+        } catch (SQLException e) {
+
+            System.err.println(
+                    "Erro ao atualizar transação: " + e.getMessage()
+            );
+
+            return -1;
+
+        }
+
     }
 
 }
